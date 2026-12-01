@@ -29,15 +29,16 @@ data class AuthResponse(
     @SerializedName("token_type") val tokenType: String,
 )
 
-data class DataResponse<T>(val data:T)
-data class PageResponse<T>(val data: List<T>,val meta: PageMeta)
+data class DataResponse<T>(val data: T)
+data class PageResponse<T>(val data: List<T>, val meta: PageMeta)
 data class PageMeta(
     @SerializedName("current_page") val currentPage: Int,
     @SerializedName("last_page") val lastPage: Int,
     val total: Int,
 )
+
 data class MessageResponse(val message: String)
-data class ApiErrorResponse(val message: String,val errors:Map<String, List<String>>? = null)
+data class ApiErrorResponse(val message: String, val errors: Map<String, List<String>>? = null)
 
 data class LoginRequest(
     val email: String,
@@ -54,7 +55,21 @@ data class RegisterRequest(
     @SerializedName("device_name") val deviceName: String = "android",
 )
 
-data class UpdateTrainerRequest(val nombre: String? = null,val email: String? = null, val region: String? = null )
-data class StorePokemonRequest(val nombre: String? = null, val tipo: String? = null,val nivel: Int = 1)
-data class UpdatePokemonRequest(val nombre: String? = null, val tipo: String? = null,val nivel: Int? = null)
+data class UpdateTrainerRequest(
+    val nombre: String? = null,
+    val email: String? = null,
+    val region: String? = null
+)
+
+data class StorePokemonRequest(
+    val nombre: String? = null,
+    val tipo: String? = null,
+    val nivel: Int = 1
+)
+
+data class UpdatePokemonRequest(
+    val nombre: String? = null,
+    val tipo: String? = null,
+    val nivel: Int? = null
+)
 
