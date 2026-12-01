@@ -1,0 +1,60 @@
+package com.example.pokemontrainer_api.PokeTrainerNavigation.data.remote
+
+import com.google.gson.annotations.SerializedName
+
+data class TrainerDto(
+    val id: Int,
+    val nombre: String,
+    val email: String,
+    val region: String,
+    @SerializedName("pokemon_count") val pokemonCount: Int? = null,
+    val pokemon: List<PokemonDto>? = null
+)
+
+data class PokemonDto(
+    val id: Int,
+    val user_id: Int,
+    val nombre: String,
+    val tipo: String,
+    val nivel: Int,
+    val sprite_url: String?,
+    val trainer: TrainerDto? = null
+) {
+    val tipos: List<String> get() = tipo.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+}
+
+data class AuthResponse(
+    val trainer: TrainerDto,
+    @SerializedName("access_token") val accessToken: String,
+    @SerializedName("token_type") val tokenType: String,
+)
+
+data class DataResponse<T>(val data:T)
+data class PageResponse<T>(val data: List<T>,val meta: PageMeta)
+data class PageMeta(
+    @SerializedName("current_page") val currentPage: Int,
+    @SerializedName("last_page") val lastPage: Int,
+    val total: Int,
+)
+data class MessageResponse(val message: String)
+data class ApiErrorResponse(val message: String,val errors:Map<String, List<String>>? = null)
+
+data class LoginRequest(
+    val email: String,
+    val password: String,
+    @SerializedName("device_name") val deviceName: String = "android",
+)
+
+data class RegisterRequest(
+    val name: String,
+    val email: String,
+    val password: String,
+    @SerializedName("password_confirmation") val passwordConfirmation: String,
+    val region: String = "kanto",
+    @SerializedName("device_name") val deviceName: String = "android",
+)
+
+data class UpdateTrainerRequest(val nombre: String? = null,val email: String? = null, val region: String? = null )
+data class StorePokemonRequest(val nombre: String? = null, val tipo: String? = null,val nivel: Int = 1)
+data class UpdatePokemonRequest(val nombre: String? = null, val tipo: String? = null,val nivel: Int? = null)
+
