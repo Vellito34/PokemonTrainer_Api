@@ -31,8 +31,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.pokemontrainer_api.R
+import androidx.compose.ui.res.colorResource
+
 
 // Registro diseño
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,7 +52,7 @@ fun RegisterScreen() {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFC62828), // rojo pokebola
+                    containerColor = colorResource(R.color.Rojo),
                     titleContentColor = Color.White,
                     navigationIconContentColor = Color.White
                 )

@@ -8,8 +8,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.pokemontrainer_api.R
 
 // Dibujo de pokebola
 @Composable
@@ -20,7 +22,7 @@ fun Pokebola(tamano: Dp = 80.dp, modifier: Modifier = Modifier) {
 
         //parte roja
         drawArc(
-            color = Color(0xFFC62828),
+            color = colorResource(R.color.Rojo),
             startAngle = 180f,
             sweepAngle = 180f,
             useCenter = true,
