@@ -13,7 +13,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PokemonTrainer_ApiTheme {
-                // por ahora solo se muestra el diseño del login
                 LoginScreen()
             }
         }

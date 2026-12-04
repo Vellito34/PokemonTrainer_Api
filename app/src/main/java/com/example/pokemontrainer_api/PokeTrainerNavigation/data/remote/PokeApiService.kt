@@ -40,7 +40,7 @@ interface PokeApiService {
 
     @GET("pokemons/{id}") suspend fun getPokemon(@Path("id") id: Int): DataResponse<PokemonDto>
 
-    @PATCH("pokemos/{id}") suspend fun updatePokemon(@Path("id") id: Int, @Body body: UpdatePokemonRequest): DataResponse<PokemonDto>
+    @PATCH("pokemons/{id}") suspend fun updatePokemon(@Path("id") id: Int, @Body body: UpdatePokemonRequest): DataResponse<PokemonDto>
 
     @DELETE("pokemons/{id}") suspend fun deletePokemon(@Path("id") id: Int): MessageResponse
 }
