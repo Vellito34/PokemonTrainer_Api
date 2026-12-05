@@ -8,4 +8,9 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="Rojo">#FFC62828</color>
+    <color name="Rojo_Fuerte">#FF8E0000</color>
+    <color name="Azul">#FF1E3A8A</color>
+    <color name="Crema">#FFFFE08A</color>
+    <color name="Lima">#FF78C850</color>
+    <color name="Veneno">#FFA040A0</color>
 </resources>
