@@ -13,22 +13,23 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.pokemontrainer_api.R
 
-// Dibujo de pokebola
 @Composable
 fun Pokebola(tamano: Dp = 80.dp, modifier: Modifier = Modifier) {
+    val colorRojo = colorResource(id = R.color.Rojo)
+
     Canvas(modifier = modifier.size(tamano)) {
         val radio = size.minDimension / 2
         val grosor = radio * 0.12f
 
-        //parte roja
+        // parte roja
         drawArc(
-            color = colorResource(R.color.Rojo),
+            color = colorRojo,
             startAngle = 180f,
             sweepAngle = 180f,
             useCenter = true,
             size = Size(size.width, size.height)
         )
-        //mitad blanca
+        // mitad blanca
         drawArc(
             color = Color.White,
             startAngle = 0f,
@@ -36,7 +37,6 @@ fun Pokebola(tamano: Dp = 80.dp, modifier: Modifier = Modifier) {
             useCenter = true,
             size = Size(size.width, size.height)
         )
-        // borde negro
         drawCircle(color = Color.Black, radius = radio - grosor / 2, style = Stroke(width = grosor))
         // linea del centro
         drawLine(
