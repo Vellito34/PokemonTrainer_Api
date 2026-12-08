@@ -1,5 +1,8 @@
 package com.example.pokemontrainer_api.ui.screens.pokemon
 
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
+
 import com.example.pokemontrainer_api.ui.components.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,17 +34,49 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pokemontrainer_api.ui.components.Pokebola
 
+@Composable
+fun CreatePokemonScreen(
+    onBack: () -> Unit,
+    onSaved: (Int) -> Unit,
+    viewModel: PokemonFormViewModel = viewModel(factory = PokemonFormViewModel.factory(null))
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Cuando ya se guardo, abre el detalle del nuevo Pokemon
+    LaunchedEffect(state.savedPokemonId) {
+        val id = state.savedPokemonId
+        if (id != null) onSaved(id)
+    }
+
+    CreatePokemonContent(
+        state = state,
+        onBack = onBack,
+        onNombreChange = viewModel::onNombreChange,
+        onTipoChange = viewModel::onTipoChange,
+        onNivelChange = viewModel::onNivelChange,
+        onSaveClick = viewModel::save
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreatePokemonScreen(
-    onBack: () -> Unit
+fun CreatePokemonContent(
+    state: PokemonFormUiState,
+    onBack: () -> Unit,
+    onNombreChange: (String) -> Unit,
+    onTipoChange: (String) -> Unit,
+    onNivelChange: (Int) -> Unit,
+    onSaveClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -71,9 +106,9 @@ fun CreatePokemonScreen(
                     Pokebola(tamano = 64.dp)
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
-                        Text("Nuevo Pokemon", style = MaterialTheme.typography.titleMedium)
+                        Text(if (state.nombre.isBlank()) "Nuevo Pokémon" else state.nombre, style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Insignia("Nv. 1")
+                        Insignia("Nv. " + state.nivel)
                     }
                 }
             }
@@ -81,8 +116,10 @@ fun CreatePokemonScreen(
 
             // Nombre
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
+                value = state.nombre,
+                onValueChange = onNombreChange,
+                isError = "nombre" in state.fieldError,
+                supportingText = { Text(state.fieldError["nombre"] ?: "") },
                 label = { Text("Nombre") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -108,8 +145,10 @@ fun CreatePokemonScreen(
 
             // Tipo
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
+                value = state.tipo,
+                onValueChange = onTipoChange,
+                isError = "tipo" in state.fieldError,
+                supportingText = { Text(state.fieldError["tipo"] ?: "") },
                 label = { Text("Tipo") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -118,11 +157,11 @@ fun CreatePokemonScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.horizontalScroll(rememberScrollState())
             ) {
-                SuggestionChip(onClick = {}, label = { Text("fire") })
-                SuggestionChip(onClick = {}, label = { Text("water") })
-                SuggestionChip(onClick = {}, label = { Text("grass") })
-                SuggestionChip(onClick = {}, label = { Text("electric") })
-                SuggestionChip(onClick = {}, label = { Text("psychic") })
+                SuggestionChip(onClick = { onTipoChange("fire") }, label = { Text("fire") })
+                SuggestionChip(onClick = { onTipoChange("water") }, label = { Text("water") })
+                SuggestionChip(onClick = { onTipoChange("grass") }, label = { Text("grass") })
+                SuggestionChip(onClick = { onTipoChange("electric") }, label = { Text("electric") })
+                SuggestionChip(onClick = { onTipoChange("psychic") }, label = { Text("psychic") })
             }
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -130,18 +169,36 @@ fun CreatePokemonScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Nivel", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.width(8.dp))
-                Insignia("Nv. 1")
+                Insignia("Nv. " + state.nivel)
             }
-            Slider(value = 1f, onValueChange = {}, valueRange = 1f..100f, steps = 98)
+            Slider(
+                value = state.nivel.toFloat(),
+                onValueChange = { onNivelChange(it.toInt()) },
+                valueRange = 1f..100f,
+                steps = 98
+            )
+
             Spacer(modifier = Modifier.height(20.dp))
 
+            // Error general (sin red, 422...)
+            if (state.errorMessage != null) {
+                Text(state.errorMessage, color = MaterialTheme.colorScheme.error)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            // La peticion puede tardar ~3 s porque el servidor consulta PokeAPI
             Button(
-                onClick = {},
+                onClick = onSaveClick,
+                enabled = !state.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
             ) {
-                Text("Capturar")
+                if (state.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Capturar")
+                }
             }
         }
     }
@@ -150,5 +207,8 @@ fun CreatePokemonScreen(
 @Preview(showBackground = true)
 @Composable
 fun CreatePokemonScreenPreview() {
-    CreatePokemonScreen(onBack = {})
+    CreatePokemonContent(
+        state = PokemonFormUiState(),
+        onBack = {}, onNombreChange = {}, onTipoChange = {}, onNivelChange = {}, onSaveClick = {}
+    )
 }

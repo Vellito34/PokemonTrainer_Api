@@ -8,7 +8,8 @@ data class TrainerDto(
     val email: String,
     val region: String,
     @SerializedName("pokemon_count") val pokemonCount: Int? = null,
-    val pokemon: List<PokemonDto>? = null
+    val pokemon: List<PokemonDto>? = null,
+    @SerializedName("created_at") val createdAt: String? = null
 )
 
 data class PokemonDto(
@@ -18,7 +19,8 @@ data class PokemonDto(
     val tipo: String,
     val nivel: Int,
     @SerializedName("sprite_url") val spriteUrl: String?,
-    val trainer: TrainerDto? = null
+    val trainer: TrainerDto? = null,
+    @SerializedName("created_at") val createdAt: String? = null
 ) {
     val tipos: List<String> get() = tipo.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 }
