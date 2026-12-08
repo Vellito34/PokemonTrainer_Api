@@ -3,6 +3,7 @@ package com.example.pokemontrainer_api.ui.screens.pokemon
 import com.example.pokemontrainer_api.ui.components.*
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,9 +53,14 @@ import com.example.pokemontrainer_api.ui.components.Pokebola
 // Detalle de un pokemon (solo diseño, con datos de ejemplo)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PokemonDetailScreen() {
+fun PokemonDetailScreen(
+    id: Int = 0,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onTrainerClick: (Int) -> Unit
+) {
     val lima = colorResource(id = R.color.Lima) // color del tipo Planta
-    val veneno = colorResource(id =R.color.Veneno) //colro de tipo Veneno
+    val veneno = colorResource(id = R.color.Veneno) //colro de tipo Veneno
 
     Column(
         modifier = Modifier
@@ -67,7 +73,12 @@ fun PokemonDetailScreen() {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(listOf(lima.copy(alpha = 0.2f), lima.copy(alpha = 0.1f))),
+                    Brush.verticalGradient(
+                        listOf(
+                            lima.copy(alpha = 0.2f),
+                            lima.copy(alpha = 0.1f)
+                        )
+                    ),
                     RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
                 )
                 .padding(bottom = 24.dp)
@@ -75,13 +86,23 @@ fun PokemonDetailScreen() {
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Regresar")
                     }
                 },
                 actions = {
-                    IconButton(onClick = {}) { Icon(Icons.Filled.Edit, contentDescription = "Editar") }
-                    IconButton(onClick = {}) { Icon(Icons.Filled.Delete, contentDescription = "Liberar") }
+                    IconButton(onClick = onEdit) {
+                        Icon(
+                            Icons.Filled.Edit,
+                            contentDescription = "Editar"
+                        )
+                    }
+                    IconButton(onClick = {}) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = "Liberar"
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
@@ -93,7 +114,10 @@ fun PokemonDetailScreen() {
             }
         }
 
-        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text("Bulbasaur", style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -111,7 +135,10 @@ fun PokemonDetailScreen() {
                     Text("Nivel", style = MaterialTheme.typography.labelLarge)
                     Text("5 / 100", style = MaterialTheme.typography.titleLarge)
                     Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(progress = { 0.05f }, modifier = Modifier.fillMaxWidth())
+                    LinearProgressIndicator(
+                        progress = { 0.05f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -122,7 +149,13 @@ fun PokemonDetailScreen() {
                     overlineContent = { Text("Entrenador") },
                     headlineContent = { Text("Ash Ketchum") },
                     leadingContent = { Avatar("AK", 40.dp) },
-                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                    trailingContent = {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null
+                        )
+                    },
+                    modifier = Modifier.clickable { onTrainerClick(1)}
                 )
                 HorizontalDivider()
                 ListItem(
@@ -144,5 +177,5 @@ fun PokemonDetailScreen() {
 @Preview(showBackground = true)
 @Composable
 fun PokemonDetailScreenPreview() {
-    PokemonDetailScreen()
+    PokemonDetailScreen(onBack = {}, onEdit = {}, onTrainerClick = {})
 }

@@ -40,13 +40,15 @@ import com.example.pokemontrainer_api.ui.components.Pokebola
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreatePokemonScreen() {
+fun CreatePokemonScreen(
+    onBack: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Capturar Pokémon") },
                 navigationIcon = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.Filled.Close, contentDescription = "Cerrar")
                     }
                 }
@@ -148,5 +150,5 @@ fun CreatePokemonScreen() {
 @Preview(showBackground = true)
 @Composable
 fun CreatePokemonScreenPreview() {
-    CreatePokemonScreen()
+    CreatePokemonScreen(onBack = {})
 }

@@ -32,7 +32,10 @@ import androidx.compose.ui.unit.dp
 
 // Pantalla de Iniciar sesion (solo diseño)
 @Composable
-fun LoginScreen() {
+fun LoginScreen(
+    onLoggedIn: () -> Unit,
+    onRegisterClick: () -> Unit
+) {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -103,7 +106,7 @@ fun LoginScreen() {
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Button(
-                    onClick = {},
+                    onClick = onLoggedIn,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
@@ -118,7 +121,7 @@ fun LoginScreen() {
             text = "Don't you have an account?",
             style = MaterialTheme.typography.bodyMedium
         )
-        TextButton(onClick = {}) {
+        TextButton(onClick = onRegisterClick) {
             Text("Register")
         }
     }
@@ -127,5 +130,5 @@ fun LoginScreen() {
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
-    LoginScreen()
+    LoginScreen(onLoggedIn = {}, onRegisterClick = {})
 }

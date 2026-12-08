@@ -43,13 +43,16 @@ import androidx.compose.ui.res.colorResource
 // Registro diseño
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RegisterScreen() {
+fun RegisterScreen(
+    onBack: () -> Unit,
+    onRegistered: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Create a count") },
                 navigationIcon = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Regresar")
                     }
                 },
@@ -136,7 +139,7 @@ fun RegisterScreen() {
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = {},
+                onClick = onRegistered,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
@@ -150,5 +153,5 @@ fun RegisterScreen() {
 @Preview(showBackground = true)
 @Composable
 fun RegisterScreenPreview() {
-    RegisterScreen()
+    RegisterScreen(onRegistered = {}, onBack = {})
 }

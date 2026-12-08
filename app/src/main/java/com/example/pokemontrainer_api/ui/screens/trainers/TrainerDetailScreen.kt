@@ -36,13 +36,18 @@ import com.example.pokemontrainer_api.ui.components.Pokebola
 // Perfil publico de un entrenador
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TrainerDetailScreen() {
+fun TrainerDetailScreen(
+    id: Int = 0,
+    onBack: () -> Unit,
+    onPokemonClick: (Int) -> Unit,
+    onEditProfile: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Ash Ketchum") },
                 navigationIcon = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Regresar")
                     }
                 }
@@ -86,7 +91,7 @@ fun TrainerDetailScreen() {
             }
             Spacer(modifier = Modifier.height(12.dp))
 
-            FilledTonalButton(onClick = {}) {
+            FilledTonalButton(onClick = onEditProfile) {
                 Text("Editar perfil")
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -133,5 +138,5 @@ fun MiniPokemon(nombre: String, nivel: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun TrainerDetailScreenPreview() {
-    TrainerDetailScreen()
+    TrainerDetailScreen(onBack = {}, onEditProfile = {}, onPokemonClick = {})
 }
