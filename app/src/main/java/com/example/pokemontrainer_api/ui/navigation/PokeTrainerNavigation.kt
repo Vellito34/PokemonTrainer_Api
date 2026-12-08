@@ -27,7 +27,6 @@ import com.example.pokemontrainer_api.ui.screens.profile.ProfileScreen
 import com.example.pokemontrainer_api.ui.screens.splash.SplashScreen
 import com.example.pokemontrainer_api.ui.screens.trainers.TrainerDetailScreen
 import com.example.pokemontrainer_api.ui.screens.trainers.TrainersScreen
-import kotlinx.coroutines.flow.first
 
 @Composable
 fun PokeTrainerNavigation(container: AppContainer) {
@@ -63,12 +62,9 @@ fun PokeTrainerNavigation(container: AppContainer) {
             ),
             entryProvider = entryProvider {
                 entry<Splash> {
-                    SplashScreen()
-                    // Por ahora la decision se toma aqui. Despues se pasa al SplashViewModel.
-                    LaunchedEffect(Unit) {
-                        val logged = container.authRepository.isLoggedIn.first()
+                    SplashScreen(onResult = { logged ->
                         navigator.remplaceAll(if (logged) MyPokemon else Login)
-                    }
+                    })
                 }
                 entry<Login> {
                     LoginScreen(
@@ -91,7 +87,8 @@ fun PokeTrainerNavigation(container: AppContainer) {
                 }
                 entry<CreatePokemon> {
                     CreatePokemonScreen(
-                        onBack = { navigator.goBack() }
+                        onBack = { navigator.goBack() },
+                        onSaved = { id -> navigator.replaceTop(PokemonDetail(id)) }
                     )
                 }
                 entry<PokemonDetail> { key ->

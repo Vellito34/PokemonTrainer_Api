@@ -59,3 +59,21 @@ fun TipoChip(texto: String, color: Color) {
         )
     }
 }
+
+// "Ash Ketchum" -> "AK"
+fun iniciales(nombre: String): String =
+    nombre.split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.first().uppercase() }
+
+// "2026-11-24T18:00:00+00:00" -> "24/11/2026"
+fun formatearFecha(fecha: String?): String {
+    if (fecha == null || fecha.length < 10) return "—"
+    val partes = fecha.take(10).split("-")
+    return partes[2] + "/" + partes[1] + "/" + partes[0]
+}
+
+// "2026-11-24T18:00:00+00:00" -> "11/2026"
+fun formatearMes(fecha: String?): String {
+    if (fecha == null || fecha.length < 7) return "—"
+    val partes = fecha.take(10).split("-")
+    return partes[1] + "/" + partes[0]
+}

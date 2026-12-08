@@ -1,5 +1,17 @@
 package com.example.pokemontrainer_api.ui.screens.trainers
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import com.example.pokemontrainer_api.data.remote.TrainerDto
+import com.example.pokemontrainer_api.ui.UiState
+
 import com.example.pokemontrainer_api.ui.components.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,27 +39,59 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pokemontrainer_api.ui.components.Pokebola
 
-// Lista de entrenadores
-@OptIn(ExperimentalMaterial3Api::class)
+// Pantalla principal: tiene el ViewModel
 @Composable
 fun TrainersScreen(
-    onTrainerClick: (Int) -> Unit
+    onTrainerClick: (Int) -> Unit,
+    viewModel: TrainerListViewModel = viewModel(factory = TrainerListViewModel.Factory)
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val myId by viewModel.myTrainerId.collectAsStateWithLifecycle()
+
+    TrainersContent(
+        state = state,
+        myId = myId,
+        onTrainerClick = onTrainerClick,
+        onRetry = viewModel::load
+    )
+}
+
+// Solo diseño: lista de entrenadores
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TrainersContent(
+    state: UiState<List<TrainerDto>>,
+    myId: Int?,
+    onTrainerClick: (Int) -> Unit,
+    onRetry: () -> Unit
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("Entrenadores") }) }
     ) { innerPadding ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
         ) {
-            TarjetaEntrenador("AK", "Ash Ketchum", "Kanto · 6 Pokémon", esTu = true, onClick = {onTrainerClick(1)})
-            TarjetaEntrenador("MI", "Misty", "Kanto · 4 Pokémon", onClick = {onTrainerClick(2)})
-            TarjetaEntrenador("BR", "Brock", "Kanto · 5 Pokémon", onClick = {onTrainerClick(3)})
-            TarjetaEntrenador("MA", "May", "Hoenn · 3 Pokémon", onClick = {onTrainerClick(4)})
+            when (state) {
+                UiState.Loading -> LoadingView()
+                is UiState.Error -> ErrorView(state.message, onRetry = onRetry)
+                is UiState.Success -> LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(state.data, key = { it.id }) { t ->
+                        TarjetaEntrenador(
+                            iniciales = iniciales(t.name),
+                            nombre = t.name,
+                            detalle = t.region + " · " + (t.pokemonCount ?: t.pokemon?.size ?: 0) + " Pokémon",
+                            esTu = t.id == myId,
+                            sprites = t.pokemon.orEmpty().map { it.spriteUrl },
+                            onClick = { onTrainerClick(t.id) }
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -55,8 +99,15 @@ fun TrainersScreen(
 // Tarjeta de un entrenador
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TarjetaEntrenador(iniciales: String, nombre: String, detalle: String, esTu: Boolean = false, onClick: () -> Unit) {
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+fun TarjetaEntrenador(
+    iniciales: String,
+    nombre: String,
+    detalle: String,
+    esTu: Boolean = false,
+    sprites: List<String?> = emptyList(),
+    onClick: () -> Unit
+) {
+    OutlinedCard(onClick = onClick,modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Avatar(iniciales, 44.dp)
             Spacer(modifier = Modifier.width(12.dp))
@@ -79,15 +130,25 @@ fun TarjetaEntrenador(iniciales: String, nombre: String, detalle: String, esTu: 
                 }
                 Text(detalle, style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.height(6.dp))
-                // mini pokebolas
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Pokebola(tamano = 32.dp)
-                    Pokebola(tamano = 32.dp)
-                    Pokebola(tamano = 32.dp)
-                    Text("+N", style = MaterialTheme.typography.labelMedium)
+                // Hasta 4 mini sprites y "+N" si tiene mas
+                if (sprites.isEmpty()) {
+                    Text("Aún sin Pokémon", style = MaterialTheme.typography.labelMedium)
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        sprites.take(4).forEach { url ->
+                            if (url != null) {
+                                AsyncImage(model = url, contentDescription = null, modifier = Modifier.size(32.dp))
+                            } else {
+                                Pokebola(tamano = 32.dp)
+                            }
+                        }
+                        if (sprites.size > 4) {
+                            Text("+" + (sprites.size - 4), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                 }
             }
         }
@@ -97,5 +158,15 @@ fun TarjetaEntrenador(iniciales: String, nombre: String, detalle: String, esTu: 
 @Preview(showBackground = true)
 @Composable
 fun TrainersScreenPreview() {
-    TrainersScreen(onTrainerClick = {})
+    TrainersContent(
+        state = UiState.Success(
+            listOf(
+                TrainerDto(id = 1, name = "Ash Ketchum", email = "ash@mail.com", region = "Kanto", pokemonCount = 6),
+                TrainerDto(id = 2, name = "Misty", email = "misty@mail.com", region = "Kanto", pokemonCount = 0)
+            )
+        ),
+        myId = 1,
+        onTrainerClick = {},
+        onRetry = {}
+    )
 }

@@ -25,6 +25,10 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
     private val _uiState = MutableStateFlow<UiState<List<PokemonDto>>>(UiState.Loading)
     val uiState: StateFlow<UiState<List<PokemonDto>>> = _uiState.asStateFlow()
 
+    // true mientras se recarga con pull-to-refresh o el boton de recargar
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     private val _messages = MutableSharedFlow<String>()
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
@@ -47,6 +51,19 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
                 is ApiResult.Success -> UiState.Success(result.data.data)
                 is ApiResult.Error -> UiState.Error(result.message, result.code)
             }
+        }
+    }
+
+    // Recarga sin borrar la lista que ya se ve (no pasa por Loading)
+    fun refresh() {
+        if (_isRefreshing.value) return
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            when (val result = repository.getMyPokemon()) {
+                is ApiResult.Success -> _uiState.value = UiState.Success(result.data.data)
+                is ApiResult.Error -> _messages.emit(result.message)
+            }
+            _isRefreshing.value = false
         }
     }
 

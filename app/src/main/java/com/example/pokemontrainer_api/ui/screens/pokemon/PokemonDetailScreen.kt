@@ -1,5 +1,7 @@
 package com.example.pokemontrainer_api.ui.screens.pokemon
 
+import coil.compose.AsyncImage
+
 import com.example.pokemontrainer_api.ui.components.*
 
 import androidx.compose.foundation.background
@@ -35,11 +37,20 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -47,20 +58,84 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pokemontrainer_api.R
+import com.example.pokemontrainer_api.data.remote.PokemonDto
+import com.example.pokemontrainer_api.ui.UiState
 import com.example.pokemontrainer_api.ui.components.Pokebola
+import androidx.compose.material3.AlertDialog
 
-// Detalle de un pokemon (solo diseño, con datos de ejemplo)
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PokemonDetailScreen(
-    id: Int = 0,
+    id: Int,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onTrainerClick: (Int) -> Unit,
+    viewModel: PokemonDetailViewModel = viewModel(factory = PokemonDetailViewModel.factory(id))
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isOwner by viewModel.isOwner.collectAsStateWithLifecycle()
+    val released by viewModel.released.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var confirmarLiberar by remember { mutableStateOf(false) }
+
+    // Mensajes (Cambios guardados, error 403...)
+    LaunchedEffect(Unit) {
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+    }
+
+    // Al liberar, regresa (la lista se actualiza sola)
+    LaunchedEffect(released) {
+        if (released) onBack()
+    }
+
+    if (confirmarLiberar) {
+        ConfirmDialog(
+            titulo = "¿Liberar a este Pokémon?",
+            mensaje = "Se eliminará de tu equipo.",
+            textoConfirmar = "Liberar",
+            onConfirm = {
+                confirmarLiberar = false
+                viewModel.release()
+            },
+            onDismiss = { confirmarLiberar = false }
+        )
+    }
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when (val s = state) {
+                UiState.Loading -> LoadingView()
+                is UiState.Error ->
+                    if (s.code == 404) ErrorView("Este Pokémon ya no existe", onRetry = onBack, textoBoton = "Volver")
+                    else ErrorView(s.message, onRetry = viewModel::load)
+                is UiState.Success -> PokemonDetailContent(
+                    pokemon = s.data,
+                    isOwner = isOwner,
+                    onBack = onBack,
+                    onEdit = onEdit,
+                    onRelease = { confirmarLiberar = true },
+                    onTrainerClick = onTrainerClick
+                )
+            }
+        }
+    }
+}
+
+// Solo diseño: recibe el Pokemon ya cargado
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PokemonDetailContent(
+    pokemon: PokemonDto,
+    isOwner: Boolean,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onRelease: () -> Unit,
     onTrainerClick: (Int) -> Unit
 ) {
-    val lima = colorResource(id = R.color.Lima) // color del tipo Planta
-    val veneno = colorResource(id = R.color.Veneno) //colro de tipo Veneno
+    // Color del primer tipo
+    val colorTipo = colorDeTipo(pokemon.tipos.firstOrNull() ?: "")
 
     Column(
         modifier = Modifier
@@ -75,8 +150,8 @@ fun PokemonDetailScreen(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            lima.copy(alpha = 0.2f),
-                            lima.copy(alpha = 0.1f)
+                            colorTipo.copy(alpha = 0.2f),
+                            colorTipo.copy(alpha = 0.1f)
                         )
                     ),
                     RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
@@ -91,17 +166,14 @@ fun PokemonDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            Icons.Filled.Edit,
-                            contentDescription = "Editar"
-                        )
-                    }
-                    IconButton(onClick = {}) {
-                        Icon(
-                            Icons.Filled.Delete,
-                            contentDescription = "Liberar"
-                        )
+                    // Editar y Liberar solo si el Pokemon es mio
+                    if (isOwner) {
+                        IconButton(onClick = onEdit) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Editar")
+                        }
+                        IconButton(onClick = onRelease) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Liberar")
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -109,7 +181,16 @@ fun PokemonDetailScreen(
             // Imagen grande
             Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(168.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Pokebola(tamano = 120.dp)
+                    // Si no hay sprite (Pokemon inventado) se muestra la Pokebola
+                    if (pokemon.spriteUrl != null) {
+                        AsyncImage(
+                            model = pokemon.spriteUrl,
+                            contentDescription = pokemon.nombre,
+                            modifier = Modifier.size(140.dp)
+                        )
+                    } else {
+                        Pokebola(tamano = 120.dp)
+                    }
                 }
             }
         }
@@ -118,11 +199,12 @@ fun PokemonDetailScreen(
             modifier = Modifier.padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Bulbasaur", style = MaterialTheme.typography.headlineMedium)
+            Text(pokemon.nombre, style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TipoChip("Planta", lima)
-                TipoChip("Veneno", veneno)
+                pokemon.tipos.forEach { tipo ->
+                    TipoChip(nombreDeTipo(tipo), colorDeTipo(tipo))
+                }
             }
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -133,10 +215,10 @@ fun PokemonDetailScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Nivel", style = MaterialTheme.typography.labelLarge)
-                    Text("5 / 100", style = MaterialTheme.typography.titleLarge)
+                    Text("" + pokemon.nivel + " / 100", style = MaterialTheme.typography.titleLarge)
                     Spacer(modifier = Modifier.height(8.dp))
                     LinearProgressIndicator(
-                        progress = { 0.05f },
+                        progress = { pokemon.nivel / 100f },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -147,26 +229,26 @@ fun PokemonDetailScreen(
             OutlinedCard(modifier = Modifier.fillMaxWidth()) {
                 ListItem(
                     overlineContent = { Text("Entrenador") },
-                    headlineContent = { Text("Ash Ketchum") },
-                    leadingContent = { Avatar("AK", 40.dp) },
+                    headlineContent = { Text(pokemon.trainer?.name ?: "—") },
+                    leadingContent = { Avatar(iniciales(pokemon.trainer?.name ?: "?"), 40.dp) },
                     trailingContent = {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null
                         )
                     },
-                    modifier = Modifier.clickable { onTrainerClick(1)}
+                    modifier = Modifier.clickable { onTrainerClick(pokemon.userId) }
                 )
                 HorizontalDivider()
                 ListItem(
                     overlineContent = { Text("Región") },
-                    headlineContent = { Text("Kanto") },
+                    headlineContent = { Text(pokemon.trainer?.region ?: "—") },
                     leadingContent = { Icon(Icons.Filled.Place, contentDescription = null) }
                 )
                 HorizontalDivider()
                 ListItem(
                     overlineContent = { Text("Capturado") },
-                    headlineContent = { Text("01/12/2026") },
+                    headlineContent = { Text(formatearFecha(pokemon.createdAt)) },
                     leadingContent = { Icon(Icons.Filled.DateRange, contentDescription = null) }
                 )
             }
@@ -177,5 +259,8 @@ fun PokemonDetailScreen(
 @Preview(showBackground = true)
 @Composable
 fun PokemonDetailScreenPreview() {
-    PokemonDetailScreen(onBack = {}, onEdit = {}, onTrainerClick = {})
-}
+    PokemonDetailContent(
+        pokemon = PokemonDto(id = 1, userId = 1, nombre = "Bulbasaur", tipo = "grass,poison", nivel = 5, spriteUrl = null),
+        isOwner = true,
+        onBack = {}, onEdit = {}, onRelease = {}, onTrainerClick = {}
+    )}
