@@ -56,7 +56,7 @@ fun TrainersScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TarjetaEntrenador(iniciales: String, nombre: String, detalle: String, esTu: Boolean = false, onClick: () -> Unit) {
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    OutlinedCard(onClick = onClick,modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Avatar(iniciales, 44.dp)
             Spacer(modifier = Modifier.width(12.dp))
