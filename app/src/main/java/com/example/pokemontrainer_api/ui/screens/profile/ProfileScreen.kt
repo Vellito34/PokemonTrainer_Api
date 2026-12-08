@@ -42,13 +42,15 @@ import com.example.pokemontrainer_api.R
 // Mi perfil (solo diseño, con datos de ejemplo)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(
+    onSessionClosed: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Mi perfil") },
                 actions = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = onSessionClosed) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Cerrar sesión")
                     }
                 }
@@ -114,7 +116,7 @@ fun ProfileScreen() {
             }
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedButton(
-                onClick = {},
+                onClick = onSessionClosed,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
@@ -153,5 +155,5 @@ fun ProfileScreen() {
 @Preview(showBackground = true)
 @Composable
 fun ProfileScreenPreview() {
-    ProfileScreen()
+    ProfileScreen(onSessionClosed = {})
 }

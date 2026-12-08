@@ -30,7 +30,9 @@ import com.example.pokemontrainer_api.ui.components.Pokebola
 // Lista de entrenadores
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TrainersScreen() {
+fun TrainersScreen(
+    onTrainerClick: (Int) -> Unit
+) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("Entrenadores") }) }
     ) { innerPadding ->
@@ -42,17 +44,18 @@ fun TrainersScreen() {
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            TarjetaEntrenador("AK", "Ash Ketchum", "Kanto · 6 Pokémon", esTu = true)
-            TarjetaEntrenador("MI", "Misty", "Kanto · 4 Pokémon")
-            TarjetaEntrenador("BR", "Brock", "Kanto · 5 Pokémon")
-            TarjetaEntrenador("MA", "May", "Hoenn · 3 Pokémon")
+            TarjetaEntrenador("AK", "Ash Ketchum", "Kanto · 6 Pokémon", esTu = true, onClick = {onTrainerClick(1)})
+            TarjetaEntrenador("MI", "Misty", "Kanto · 4 Pokémon", onClick = {onTrainerClick(2)})
+            TarjetaEntrenador("BR", "Brock", "Kanto · 5 Pokémon", onClick = {onTrainerClick(3)})
+            TarjetaEntrenador("MA", "May", "Hoenn · 3 Pokémon", onClick = {onTrainerClick(4)})
         }
     }
 }
 
 // Tarjeta de un entrenador
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TarjetaEntrenador(iniciales: String, nombre: String, detalle: String, esTu: Boolean = false) {
+fun TarjetaEntrenador(iniciales: String, nombre: String, detalle: String, esTu: Boolean = false, onClick: () -> Unit) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Avatar(iniciales, 44.dp)
@@ -94,5 +97,5 @@ fun TarjetaEntrenador(iniciales: String, nombre: String, detalle: String, esTu: 
 @Preview(showBackground = true)
 @Composable
 fun TrainersScreenPreview() {
-    TrainersScreen()
+    TrainersScreen(onTrainerClick = {})
 }

@@ -36,13 +36,16 @@ import androidx.compose.ui.unit.dp
 // Editar un pokemon
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditPokemonScreen() {
+fun EditPokemonScreen(
+    id: Int = 0,
+    onBack: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Editar Pokémon") },
                 navigationIcon = {
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.Filled.Close, contentDescription = "Cerrar")
                     }
                 }
@@ -116,5 +119,5 @@ fun EditPokemonScreen() {
 @Preview(showBackground = true)
 @Composable
 fun EditPokemonScreenPreview() {
-    EditPokemonScreen()
+    EditPokemonScreen(onBack = {})
 }
